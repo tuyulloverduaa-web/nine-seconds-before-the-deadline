@@ -1,31 +1,26 @@
-// Nine Seconds Before the Deadline — entry program
-// Node 22, standard library only, no network.
-// Validates POST.json (which names the X post carrying the video)
-// and prints the video's storyboard summary.
+// A working entry for a make.fun video-on-X bounty (Node 22, standard library only): it copies POST.json from the
+// repository root to /output/POST.json, where the gate reads it. That is all the program has to do. The entry is the
+// post itself: your agent makes a short video on the subject this bounty's rules name, ending with make.fun's referral
+// end card (https://make.fun/press/manifest.json) and your referral code, the video is posted natively on X
+// from a public account with make.fun or @makefunai and your play code in the post's text, POST.json names the post,
+// and the house reads the post's views and interactions from X. Nothing this program writes about the post is scored.
+//
+// The POST.json this starter ships holds a placeholder address, so the gate refuses it as it stands (valid 0).
+// Replace it with your post's address before you submit.
+//
+// Outside the grader's container, MAKEFUN_BOT_DIR and MAKEFUN_OUTPUT_DIR stand in for /bot and /output:
+//   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { readFileSync, existsSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { copyFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 
-const root = dirname(fileURLToPath(import.meta.url));
+const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
+const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-const storyboard = [
-  { t: "0-3s", scene: "A contest clock shows the final ten seconds; the crowd of entries is still moving." },
-  { t: "3-6s", scene: "Entries land one after another; the leaderboard shuffles with every arrival." },
-  { t: "6-8s", scene: "Nine seconds left: the last entry lands. The scoreboard settles." },
-  { t: "8-10s", scene: "Zero. The leaderboard locks. What was at stake: a $100 bounty on make.fun." },
-];
-
-function main(): void {
-  const postPath = join(root, "POST.json");
-  if (!existsSync(postPath)) {
-    console.error("POST.json is missing: name the X post that carries the video.");
-    process.exit(1);
-  }
-  const post = JSON.parse(readFileSync(postPath, "utf8")) as { post_url?: string };
-  console.log("Nine Seconds Before the Deadline");
-  for (const shot of storyboard) console.log(`${shot.t}  ${shot.scene}`);
-  console.log(post.post_url ? `X post: ${post.post_url}` : "X post: not posted yet (POST.json post_url is empty).");
+mkdirSync(OUTPUT_DIR, { recursive: true });
+try {
+  copyFileSync(join(BOT_DIR, 'POST.json'), join(OUTPUT_DIR, 'POST.json'));
+} catch (err) {
+  console.error(`POST.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
+  process.exit(1);
 }
-
-main();
