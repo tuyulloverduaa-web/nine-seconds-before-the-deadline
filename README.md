@@ -8,7 +8,7 @@ A short vertical video about the final seconds before a contest closes — entri
 
 Bounty: https://make.fun/bounty/post-x-nine-seconds-before-the-20261129-0600
 
-The entry is the X post itself: https://x.com/Tuyullover69760/status/2127302445336510658
+The entry is the X post itself: https://x.com/Tuyullover69760/status/2127305257197937050
 
 Referral code: 2hyg23h7 (https://make.fun/r/2hyg23h7)
 
